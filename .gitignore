@@ -1,0 +1,11 @@
+# Build outputs and binary packages
+dist/
+*.cbpkg
+*.deb
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS metadata
+.DS_Store

@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "repository": "cebistudio/packages",
+  "release_tag": "packages-v1",
+  "generated_at": "2026-12-30T19:39:00Z",
+  "package_count": 10,
+  "packages": [
+    {
+      "name": "curl",
+      "version": "7.88.1",
+      "upstream_version": "7.88.1-10+deb12u15",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "command line tool for transferring data with URL syntax",
+      "category": "network",
+      "license": "curl",
+      "homepage": "https://curl.se/",
+      "filename": "curl_7.88.1_amd64.cbpkg",
+      "size": 333904,
+      "sha256": "f0ca66ad1893749e73acf4e226d5c69d42757e80997dc02d3c07baefb03578c2",
+      "dependencies": [
+        "libc6 (>= 2.34)",
+        "libcurl4 (= 7.88.1-10+deb12u15)",
+        "zlib1g (>= 1:1.1.4)"
+      ],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/curl_7.88.1_amd64.cbpkg"
+    },
+    {
+      "name": "git",
+      "version": "2.39.5",
+      "upstream_version": "1:2.39.5-0+deb12u3",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "fast, scalable, distributed revision control system",
+      "category": "development",
+      "license": "GPL-2.0",
+      "homepage": "https://git-scm.com/",
+      "filename": "git_2.39.5_amd64.cbpkg",
+      "size": 20223054,
+      "sha256": "0705715517af226dd36d800032cdaa83891b5cc5ac2e5f9097c986ceb94480e0",
+      "dependencies": [
+        "libc6 (>= 2.34)",
+        "libcurl3-gnutls (>= 7.56.1)",
+        "libexpat1 (>= 2.0.1)",
+        "libpcre2-8-0 (>= 10.34)",
+        "zlib1g (>= 1:1.2.2)",
+        "perl",
+        "liberror-perl",
+        "git-man (>> 1:2.39.5)",
+        "git-man (<< 1:2.39.5-.)"
+      ],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/git_2.39.5_amd64.cbpkg"
+    },
+    {
+      "name": "htop",
+      "version": "3.2.2",
+      "upstream_version": "3.2.2-2",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "interactive processes viewer",
+      "category": "utilities",
+      "license": "GPL-2.0",
+      "homepage": "https://htop.dev/",
+      "filename": "htop_3.2.2_amd64.cbpkg",
+      "size": 182526,
+      "sha256": "c0a16b34cfd5a4427b63fef635458a47f051a2c9dd6d9ebce179b22cdc269cc9",
+      "dependencies": [
+        "libc6 (>= 2.34)",
+        "libncursesw6 (>= 6)",
+        "libnl-3-200 (>= 3.2.7)",
+        "libnl-genl-3-200 (>= 3.2.7)",
+        "libtinfo6 (>= 6)"
+      ],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/htop_3.2.2_amd64.cbpkg"
+    },
+    {
+      "name": "nano",
+      "version": "7.2.0",
+      "upstream_version": "7.2-1+deb12u1",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "small, friendly text editor inspired by Pico",
+      "category": "editors",
+      "license": "GPL-3.0",
+      "homepage": "https://www.nano-editor.org/",
+      "filename": "nano_7.2.0_amd64.cbpkg",
+      "size": 853013,
+      "sha256": "655239780b29c4dc60532e1f51059c94a2ce8ea5056cfad0b796079e5939c073",
+      "dependencies": [
+        "libc6 (>= 2.34)",
+        "libncursesw6 (>= 6)",
+        "libtinfo6 (>= 6)"
+      ],
+      "conflicts": [
+        "pico"
+      ],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/nano_7.2.0_amd64.cbpkg"
+    },
+    {
+      "name": "neofetch",
+      "version": "7.1.0",
+      "upstream_version": "7.1.0-4",
+      "release": 1,
+      "architecture": "all",
+      "description": "Shows Linux System Information with Distribution Logo",
+      "category": "utilities",
+      "license": "MIT",
+      "homepage": "https://github.com/dylanaraps/neofetch",
+      "filename": "neofetch_7.1.0_all.cbpkg",
+      "size": 98912,
+      "sha256": "2c406fed406a2cbc579b2333bd4f7c0d02a50b64ffaf8e09977d880184a5f32e",
+      "dependencies": [],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/neofetch_7.1.0_all.cbpkg"
+    },
+    {
+      "name": "tmux",
+      "version": "3.3.0-a",
+      "upstream_version": "3.3a-3",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "terminal multiplexer",
+      "category": "utilities",
+      "license": "ISC",
+      "homepage": "https://tmux.github.io/",
+      "filename": "tmux_3.3.0-a_amd64.cbpkg",
+      "size": 547256,
+      "sha256": "1fa87b16a4c8723752bc5dfa72e43ce24eaaefbe7d83fe3f9651e746803767c0",
+      "dependencies": [
+        "libc6 (>= 2.34)",
+        "libevent-core-2.1-7 (>= 2.1.8-stable)",
+        "libtinfo6 (>= 6)",
+        "libutempter0 (>= 1.1.5)"
+      ],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/tmux_3.3.0-a_amd64.cbpkg"
+    },
+    {
+      "name": "tree",
+      "version": "2.1.0",
+      "upstream_version": "2.1.0-1",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "displays an indented directory tree, in color",
+      "category": "utilities",
+      "license": "GPL-2.0",
+      "homepage": "http://mama.indstate.edu/users/ice/tree/",
+      "filename": "tree_2.1.0_amd64.cbpkg",
+      "size": 60300,
+      "sha256": "b77a8a07b3161856901d7b28cf6beb4c7dac4a14fa1e22efd18cb379e7cd3609",
+      "dependencies": [
+        "libc6 (>= 2.34)"
+      ],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/tree_2.1.0_amd64.cbpkg"
+    },
+    {
+      "name": "unzip",
+      "version": "6.0.0",
+      "upstream_version": "6.0-28",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "De-archiver for .zip files",
+      "category": "utilities",
+      "license": "Info-ZIP",
+      "homepage": "https://infozip.sourceforge.net/UnZip.html",
+      "filename": "unzip_6.0.0_amd64.cbpkg",
+      "size": 188588,
+      "sha256": "0ea3c63db4f006d8856edab7947fad98b42a87f1ee991671e50aae8d43d8501a",
+      "dependencies": [
+        "libbz2-1.0",
+        "libc6 (>= 2.34)"
+      ],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/unzip_6.0.0_amd64.cbpkg"
+    },
+    {
+      "name": "vim",
+      "version": "9.0.1378",
+      "upstream_version": "2:9.0.1378-2+deb12u2",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "Vi IMproved - enhanced vi editor",
+      "category": "editors",
+      "license": "Vim",
+      "homepage": "https://www.vim.org/",
+      "filename": "vim_9.0.1378_amd64.cbpkg",
+      "size": 1970393,
+      "sha256": "dc2cf9f00f3eb7695f3a873b289d3f326e2ce12e22e69b322b815c2172e93c75",
+      "dependencies": [
+        "vim-common (= 2:9.0.1378-2+deb12u2)",
+        "vim-runtime (= 2:9.0.1378-2+deb12u2)",
+        "libacl1 (>= 2.2.23)",
+        "libc6 (>= 2.34)",
+        "libgpm2 (>= 1.20.7)",
+        "libselinux1 (>= 3.1~)",
+        "libsodium23 (>= 1.0.14)",
+        "libtinfo6 (>= 6)"
+      ],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/vim_9.0.1378_amd64.cbpkg"
+    },
+    {
+      "name": "wget",
+      "version": "1.21.3",
+      "upstream_version": "1.21.3-1+deb12u1",
+      "release": 1,
+      "architecture": "amd64",
+      "description": "retrieves files from the web",
+      "category": "network",
+      "license": "GPL-3.0",
+      "homepage": "https://www.gnu.org/software/wget/",
+      "filename": "wget_1.21.3_amd64.cbpkg",
+      "size": 1120065,
+      "sha256": "7d17c9fe2566b0975f9cb9e3bdd303be4b92707cc20448a41817220cf17703a7",
+      "dependencies": [
+        "libc6 (>= 2.34)",
+        "libgnutls30 (>= 3.7.5)",
+        "libidn2-0 (>= 0.6)",
+        "libnettle8",
+        "libpcre2-8-0 (>= 10.22)",
+        "libpsl5 (>= 0.16.0)",
+        "libuuid1 (>= 2.16)",
+        "zlib1g (>= 1:1.1.4)"
+      ],
+      "conflicts": [
+        "wget-ssl"
+      ],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/packages-v1/wget_1.21.3_amd64.cbpkg"
+    }
+  ]
+}

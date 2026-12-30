@@ -1,0 +1,10 @@
+htop
+neofetch
+curl
+wget
+git
+vim
+nano
+tree
+unzip
+tmux
