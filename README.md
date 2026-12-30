@@ -260,4 +260,4 @@ To automatically fix broken or incomplete installations:
 sudo repair cebi
 ```
 
-- **Website:** [https://cebios.org](https://cebistudio.com)
+- **Website:** [https://cebistudio.com](https://cebistudio.com)
