@@ -21,7 +21,6 @@ This repository is maintained by the Cebi developer team and the community to de
 6. [Building Your Own `.cbpkg` Package](#️-building-your-own-cbpkg-package)
 7. [Contributing (Pull Requests)](#-contributing-pull-requests)
 8. [Troubleshooting](#-troubleshooting)
-9. [License & Contact](#-license--contact)
 
 ---
 
