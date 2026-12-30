@@ -2,6 +2,8 @@
 
 ![CebiOS](https://img.shields.io/badge/CebiOS-Linux-1D4ED8?style=for-the-badge&logo=linux&logoColor=white)
 ![Format](https://img.shields.io/badge/Package%20Format-.cbpkg-38BDF8?style=for-the-badge)
+![Release](https://img.shields.io/badge/Release-v1.1-0EA5E9?style=for-the-badge)
+![Packages](https://img.shields.io/badge/Packages-120-22C55E?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-GPLv3-0F2C8C?style=for-the-badge)
 ![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-22C55E?style=for-the-badge)
 

@@ -7,12 +7,13 @@ Usage:
 
   Batch mode (downloads packages listed in packages.txt and converts them):
     python3 tools/deb2cbpkg.py --batch tools/packages.txt -o dist/
-    python3 tools/deb2cbpkg.py --batch tools/packages.txt -o dist/ --index index.json --release-tag packages-v1
+    python3 tools/deb2cbpkg.py --batch tools/packages.txt -o dist/ --index index.json --release-tag v1.1 --repo-version 1.1
 """
 
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import dataclasses
 import datetime
 import gzip
@@ -26,6 +27,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -39,21 +41,166 @@ DEFAULT_SUITE = "bookworm"
 DEFAULT_ARCH = "amd64"
 DEFAULT_MIRROR = "https://deb.debian.org/debian"
 DEFAULT_REPO = "cebistudio/packages"
-DEFAULT_RELEASE_TAG = "packages-v1"
+DEFAULT_RELEASE_TAG = "v1.1"
+DEFAULT_REPO_VERSION = "1.1"
+DEFAULT_WORKERS = 6
 
 SEMVER_RE = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?$"
 )
 
+CATEGORY_HEADER_RE = re.compile(r"^#\s*\[([a-z0-9_-]+)\]\s*$", re.IGNORECASE)
+
+# Explicit mapping for all 120 official CebiOS packages so single-file conversions
+# also receive the canonical CebiOS category.
+PACKAGE_CATEGORIES: Dict[str, str] = {
+    # system (15)
+    "htop": "system",
+    "btop": "system",
+    "glances": "system",
+    "iotop": "system",
+    "iftop": "system",
+    "ncdu": "system",
+    "duf": "system",
+    "lsof": "system",
+    "strace": "system",
+    "sysstat": "system",
+    "inxi": "system",
+    "neofetch": "system",
+    "fastfetch": "system",
+    "lm-sensors": "system",
+    "pciutils": "system",
+    "usbutils": "system",
+    # utilities (20)
+    "tree": "utilities",
+    "mc": "utilities",
+    "ranger": "utilities",
+    "fzf": "utilities",
+    "ripgrep": "utilities",
+    "fd-find": "utilities",
+    "bat": "utilities",
+    "exa": "utilities",
+    "eza": "utilities",
+    "jq": "utilities",
+    "bc": "utilities",
+    "dc": "utilities",
+    "pv": "utilities",
+    "rsync": "utilities",
+    "rclone": "utilities",
+    "stow": "utilities",
+    "moreutils": "utilities",
+    "rename": "utilities",
+    "dos2unix": "utilities",
+    "trash-cli": "utilities",
+    "file": "utilities",
+    # archive (10)
+    "zip": "archive",
+    "unzip": "archive",
+    "p7zip-full": "archive",
+    "zstd": "archive",
+    "lz4": "archive",
+    "xz-utils": "archive",
+    "bzip2": "archive",
+    "gzip": "archive",
+    "tar": "archive",
+    "cabextract": "archive",
+    # editors (10)
+    "vim": "editors",
+    "neovim": "editors",
+    "nano": "editors",
+    "micro": "editors",
+    "joe": "editors",
+    "tmux": "editors",
+    "screen": "editors",
+    "byobu": "editors",
+    "tig": "editors",
+    "colordiff": "editors",
+    # networking (15)
+    "curl": "networking",
+    "wget": "networking",
+    "aria2": "networking",
+    "httpie": "networking",
+    "nmap": "networking",
+    "net-tools": "networking",
+    "dnsutils": "networking",
+    "whois": "networking",
+    "traceroute": "networking",
+    "mtr-tiny": "networking",
+    "socat": "networking",
+    "iperf3": "networking",
+    "tcpdump": "networking",
+    "lynx": "networking",
+    "w3m": "networking",
+    # development (20)
+    "git": "development",
+    "git-lfs": "development",
+    "make": "development",
+    "cmake": "development",
+    "ninja-build": "development",
+    "autoconf": "development",
+    "automake": "development",
+    "pkg-config": "development",
+    "gdb": "development",
+    "valgrind": "development",
+    "shellcheck": "development",
+    "patch": "development",
+    "diffutils": "development",
+    "cloc": "development",
+    "ccache": "development",
+    "sqlite3": "development",
+    "python3-pip": "development",
+    "python3-venv": "development",
+    "nodejs": "development",
+    "universal-ctags": "development",
+    # security (10)
+    "gnupg": "security",
+    "pass": "security",
+    "age": "security",
+    "openssl": "security",
+    "openssh-client": "security",
+    "wireguard-tools": "security",
+    "ufw": "security",
+    "fail2ban": "security",
+    "lynis": "security",
+    "rkhunter": "security",
+    # multimedia (10)
+    "ffmpeg": "multimedia",
+    "imagemagick": "multimedia",
+    "optipng": "multimedia",
+    "jpegoptim": "multimedia",
+    "libimage-exiftool-perl": "multimedia",
+    "sox": "multimedia",
+    "mpv": "multimedia",
+    "yt-dlp": "multimedia",
+    "graphviz": "multimedia",
+    "pandoc": "multimedia",
+    # productivity (10)
+    "figlet": "productivity",
+    "toilet": "productivity",
+    "cowsay": "productivity",
+    "cmatrix": "productivity",
+    "sl": "productivity",
+    "fortune-mod": "productivity",
+    "calcurse": "productivity",
+    "taskwarrior": "productivity",
+    "tldr": "productivity",
+    "asciinema": "productivity",
+}
+
+# Fallback mapping from Debian Section when a package isn't listed explicitly.
 CATEGORY_MAP = {
-    "net": "network",
-    "web": "network",
+    "net": "networking",
+    "web": "networking",
+    "admin": "system",
     "editors": "editors",
     "vcs": "development",
     "devel": "development",
+    "video": "multimedia",
+    "sound": "multimedia",
+    "graphics": "multimedia",
+    "games": "productivity",
     "shells": "utilities",
     "utils": "utilities",
-    "admin": "utilities",
     "misc": "utilities",
 }
 
@@ -71,9 +218,22 @@ LICENSE_PATTERNS: List[Tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bexpat\b", re.IGNORECASE), "MIT"),
     (re.compile(r"\bisc\b", re.IGNORECASE), "ISC"),
     (re.compile(r"\bmpl-?2(\.0)?\b", re.IGNORECASE), "MPL-2.0"),
+    (re.compile(r"\bartistic\b", re.IGNORECASE), "Artistic"),
+    (re.compile(r"\bpsf\b", re.IGNORECASE), "PSF"),
+    (re.compile(r"\bzlib\b", re.IGNORECASE), "Zlib"),
+    (re.compile(r"\bopenssl\b", re.IGNORECASE), "OpenSSL"),
+    (re.compile(r"\bpublic-?domain\b", re.IGNORECASE), "Public-Domain"),
     (re.compile(r"\bvim\b", re.IGNORECASE), "Vim"),
     (re.compile(r"\bcurl\b", re.IGNORECASE), "curl"),
 ]
+
+_PRINT_LOCK = threading.Lock()
+
+
+def _log(message: str, *, error: bool = False) -> None:
+    stream = sys.stderr if error else sys.stdout
+    with _PRINT_LOCK:
+        print(message, file=stream, flush=True)
 
 
 class ConversionError(RuntimeError):
@@ -193,10 +353,11 @@ def normalize_semver(raw_version: str) -> str:
     """Normalize a Debian version string into SemVer 2.0.0 compatible form.
 
     Examples:
-      1:2.39.5-0+deb12u3 -> 2.39.5
-      7.2-1+deb12u1      -> 7.2.0
-      3.3a-3             -> 3.3.0-a
-      6.0-28             -> 6.0.0
+      1:2.39.5-0+deb12u3            -> 2.39.5
+      7.2-1+deb12u1                 -> 7.2.0
+      3.3a-3                        -> 3.3.0-a
+      16.02+really26.01+dfsg-0+deb  -> 26.1.0
+      4.8+really4.7.5-1             -> 4.7.5
     """
     ver = raw_version.strip()
     if not ver:
@@ -209,10 +370,14 @@ def normalize_semver(raw_version: str) -> str:
     if "-" in ver:
         ver = ver.rsplit("-", 1)[0]
 
-    # 3. Strip Debian repackaging/tilde suffixes (+dfsg..., +ds..., ~...).
+    # 3. Unwrap Debian "+really" upstream overrides (e.g., 16.02+really26.01+dfsg).
+    if "+really" in ver.lower():
+        ver = re.split(r"\+really", ver, maxsplit=1, flags=re.IGNORECASE)[1]
+
+    # 4. Strip Debian repackaging/tilde suffixes (+dfsg..., +ds..., ~...).
     ver = re.sub(r"(\+dfsg|\+ds|~).*$", "", ver, flags=re.IGNORECASE)
 
-    # 4. Extract leading numeric MAJOR(.MINOR(.PATCH)?) and any trailing suffix.
+    # 5. Extract leading numeric MAJOR(.MINOR(.PATCH)?) and any trailing suffix.
     match = re.match(r"^(\d+)(?:\.(\d+))?(?:\.(\d+))?(.*)$", ver)
     if not match:
         raise ConversionError(f"Cannot normalize version {raw_version!r} to SemVer")
@@ -242,7 +407,9 @@ def split_dep_list(value: Optional[str]) -> List[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
-def map_category(section: Optional[str]) -> str:
+def map_category(section: Optional[str], pkg_name: Optional[str] = None) -> str:
+    if pkg_name and pkg_name in PACKAGE_CATEGORIES:
+        return PACKAGE_CATEGORIES[pkg_name]
     if not section:
         return DEFAULT_CATEGORY
     sec = section.strip().lower()
@@ -255,7 +422,6 @@ def _normalize_license_token(token: str) -> Optional[str]:
     tok = token.strip()
     if not tok:
         return None
-    # Strip trailing qualifiers like "or other" / "with ... exception" for lookup
     for pattern, canonical in LICENSE_PATTERNS:
         if pattern.search(tok):
             return canonical
@@ -279,7 +445,6 @@ def detect_license(data_dir: Path, pkg_name: str) -> str:
             val = line.split(":", 1)[1].strip()
             if not val:
                 continue
-            # Split compound expressions like "GPL-2+ or MIT" / "GPL-2 and LGPL-2.1"
             candidate = _normalize_license_token(val.split(" or ")[0].split(" and ")[0])
             if candidate and candidate not in dep5_licenses:
                 dep5_licenses.append(candidate)
@@ -290,6 +455,8 @@ def detect_license(data_dir: Path, pkg_name: str) -> str:
     header = content[:4000]
     for pattern, canonical in LICENSE_PATTERNS:
         if canonical in ("Vim", "curl") and canonical.lower() != pkg_name.lower():
+            continue
+        if canonical in ("OpenSSL",) and pkg_name.lower() != "openssl":
             continue
         if pattern.search(header):
             return canonical
@@ -343,7 +510,6 @@ def create_cbpkg_archive(staging_dir: Path, pkg_name: str, output_path: Path) ->
                 f"tar --zstd failed for {pkg_name}: {(proc.stderr or proc.stdout).strip()}"
             )
     else:
-        # Fallback for environments with only bsdtar + zstd.
         tar_bin = _require_tool("tar")
         zstd_bin = _require_tool("zstd")
         tar_proc = subprocess.Popen(
@@ -388,6 +554,7 @@ def convert_deb(
     *,
     repo: str = DEFAULT_REPO,
     release_tag: str = DEFAULT_RELEASE_TAG,
+    category_override: Optional[str] = None,
 ) -> PackageResult:
     """Convert a single .deb archive into a verified .cbpkg package."""
     dpkg_deb = _require_tool("dpkg-deb")
@@ -421,9 +588,17 @@ def convert_deb(
         pkg_name = normalize_package_name(raw_name)
         version = normalize_semver(raw_version)
         architecture = raw_arch
-        description = fields.get("Description", "").splitlines()[0].strip() if fields.get("Description") else ""
+        description = (
+            fields.get("Description", "").splitlines()[0].strip()
+            if fields.get("Description")
+            else ""
+        )
         homepage = fields.get("Homepage", "").strip()
-        category = map_category(fields.get("Section"))
+        category = (
+            category_override.strip().lower()
+            if category_override
+            else map_category(fields.get("Section"), pkg_name)
+        )
         dependencies = split_dep_list(fields.get("Depends"))
         conflicts = split_dep_list(fields.get("Conflicts"))
 
@@ -509,22 +684,33 @@ def convert_deb(
         _rmtree(tmpdir)
 
 
-def read_package_list(path: Path) -> List[str]:
+def read_package_list(path: Path) -> List[Tuple[str, Optional[str]]]:
+    """Read package names and optional `# [category]` headers from packages.txt."""
     if not path.is_file():
         raise ConversionError(f"Packages list file not found: {path}")
-    names: List[str] = []
+    items: List[Tuple[str, Optional[str]]] = []
+    seen = set()
+    current_category: Optional[str] = None
     for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.split("#", 1)[0].strip()
-        if line and line not in names:
-            names.append(line)
-    return names
+        stripped = raw_line.strip()
+        if not stripped:
+            continue
+        header_match = CATEGORY_HEADER_RE.match(stripped)
+        if header_match:
+            current_category = header_match.group(1).lower()
+            continue
+        line = stripped.split("#", 1)[0].strip()
+        if line and line not in seen:
+            seen.add(line)
+            items.append((line, current_category))
+    return items
 
 
 def fetch_debian_index(mirror: str, suite: str, arch: str) -> Dict[str, Dict[str, str]]:
     """Download and parse Debian Packages.gz index into a mapping of package -> metadata."""
     index_url = f"{mirror.rstrip('/')}/dists/{suite}/main/binary-{arch}/Packages.gz"
-    print(f"Fetching Debian index: {index_url}")
-    req = urllib.request.Request(index_url, headers={"User-Agent": "deb2cbpkg/1.0"})
+    _log(f"Fetching Debian index: {index_url}")
+    req = urllib.request.Request(index_url, headers={"User-Agent": "deb2cbpkg/1.1"})
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
             compressed = resp.read()
@@ -545,67 +731,57 @@ def fetch_debian_index(mirror: str, suite: str, arch: str) -> Dict[str, Dict[str
     return index
 
 
-def download_via_mirror(
-    packages: List[str],
+def download_single_via_mirror(
+    pkg: str,
+    index: Dict[str, Dict[str, str]],
     dest_dir: Path,
     *,
     mirror: str,
     suite: str,
     arch: str,
-) -> List[Path]:
-    """Download .deb files directly from a Debian mirror and verify SHA-256."""
-    index = fetch_debian_index(mirror, suite, arch)
-    downloaded: List[Path] = []
-    for pkg in packages:
-        entry = index.get(pkg)
-        if not entry:
+) -> Path:
+    entry = index.get(pkg)
+    if not entry:
+        raise ConversionError(
+            f"Package {pkg!r} not found in Debian {suite}/main ({arch}) index"
+        )
+    rel_path = entry.get("Filename")
+    expected_sha256 = entry.get("SHA256", "").strip().lower()
+    if not rel_path:
+        raise ConversionError(f"Package {pkg!r} missing Filename field in index")
+
+    url = f"{mirror.rstrip('/')}/{rel_path.lstrip('/')}"
+    deb_path = dest_dir / Path(rel_path).name
+    req = urllib.request.Request(url, headers={"User-Agent": "deb2cbpkg/1.1"})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp, deb_path.open("wb") as out:
+            shutil.copyfileobj(resp, out)
+    except (urllib.error.URLError, OSError) as exc:
+        raise ConversionError(f"Failed to download {url}: {exc}") from exc
+
+    if expected_sha256:
+        actual_sha256 = compute_sha256(deb_path).lower()
+        if actual_sha256 != expected_sha256:
             raise ConversionError(
-                f"Package {pkg!r} not found in Debian {suite}/main ({arch}) index"
+                f"SHA-256 mismatch for {deb_path.name}: "
+                f"expected {expected_sha256}, got {actual_sha256}"
             )
-        rel_path = entry.get("Filename")
-        expected_sha256 = entry.get("SHA256", "").strip().lower()
-        if not rel_path:
-            raise ConversionError(f"Package {pkg!r} missing Filename field in index")
-
-        url = f"{mirror.rstrip('/')}/{rel_path.lstrip('/')}"
-        deb_path = dest_dir / Path(rel_path).name
-        print(f"Downloading {pkg} -> {deb_path.name}")
-        req = urllib.request.Request(url, headers={"User-Agent": "deb2cbpkg/1.0"})
-        try:
-            with urllib.request.urlopen(req, timeout=120) as resp, deb_path.open("wb") as out:
-                shutil.copyfileobj(resp, out)
-        except (urllib.error.URLError, OSError) as exc:
-            raise ConversionError(f"Failed to download {url}: {exc}") from exc
-
-        if expected_sha256:
-            actual_sha256 = compute_sha256(deb_path).lower()
-            if actual_sha256 != expected_sha256:
-                raise ConversionError(
-                    f"SHA-256 mismatch for {deb_path.name}: "
-                    f"expected {expected_sha256}, got {actual_sha256}"
-                )
-        downloaded.append(deb_path)
-    return downloaded
+    return deb_path
 
 
-def download_via_apt(packages: List[str], dest_dir: Path) -> List[Path]:
-    """Download .deb files using apt-get download."""
+def download_single_via_apt(pkg: str, dest_dir: Path) -> Path:
     apt_get = _require_tool("apt-get")
-    downloaded: List[Path] = []
-    for pkg in packages:
-        before = set(dest_dir.glob("*.deb"))
-        print(f"Downloading {pkg} via apt-get...")
-        proc = _run([apt_get, "download", pkg], cwd=dest_dir, check=False)
-        if proc.returncode != 0:
-            raise ConversionError(
-                f"apt-get download {pkg} failed: {(proc.stderr or proc.stdout).strip()}"
-            )
-        after = set(dest_dir.glob("*.deb"))
-        new_files = sorted(after - before)
-        if not new_files:
-            raise ConversionError(f"apt-get download {pkg} produced no .deb file")
-        downloaded.append(new_files[0])
-    return downloaded
+    pkg_dir = dest_dir / pkg
+    pkg_dir.mkdir(parents=True, exist_ok=True)
+    proc = _run([apt_get, "download", pkg], cwd=pkg_dir, check=False)
+    if proc.returncode != 0:
+        raise ConversionError(
+            f"apt-get download {pkg} failed: {(proc.stderr or proc.stdout).strip()}"
+        )
+    new_files = sorted(pkg_dir.glob("*.deb"))
+    if not new_files:
+        raise ConversionError(f"apt-get download {pkg} produced no .deb file")
+    return new_files[0]
 
 
 def write_index_json(
@@ -614,6 +790,7 @@ def write_index_json(
     *,
     repo: str,
     release_tag: str,
+    repo_version: str,
 ) -> None:
     """Write repository index.json containing metadata for all converted packages."""
     entries = []
@@ -645,12 +822,13 @@ def write_index_json(
     payload = {
         "schema_version": 1,
         "repository": repo,
+        "repo_version": repo_version,
         "release_tag": release_tag,
-        "generated_at": datetime.datetime.now(datetime.timezone.utc)
+        "updated_at": datetime.datetime.now(datetime.timezone.utc)
         .replace(microsecond=0)
         .isoformat()
         .replace("+00:00", "Z"),
-        "package_count": len(entries),
+        "total_packages": len(entries),
         "packages": entries,
     }
 
@@ -715,9 +893,20 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"GitHub Release tag used for download_url (default: {DEFAULT_RELEASE_TAG}).",
     )
     parser.add_argument(
+        "--repo-version",
+        default=DEFAULT_REPO_VERSION,
+        help=f"Repository catalog version written to index.json (default: {DEFAULT_REPO_VERSION}).",
+    )
+    parser.add_argument(
         "--repo",
         default=DEFAULT_REPO,
         help=f"GitHub repository slug (default: {DEFAULT_REPO}).",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=DEFAULT_WORKERS,
+        help=f"Number of parallel workers for batch mode (default: {DEFAULT_WORKERS}).",
     )
     return parser
 
@@ -744,42 +933,79 @@ def main(argv: Optional[List[str]] = None) -> int:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     results: List[PackageResult] = []
+    failures: List[Tuple[str, str]] = []
+
     try:
         if batch_path is not None:
-            packages = read_package_list(batch_path)
-            if not packages:
+            pkg_items = read_package_list(batch_path)
+            if not pkg_items:
                 raise ConversionError(f"No package names found in {batch_path}")
 
             method = args.download_method
             if method == "auto":
                 method = "apt" if shutil.which("apt-get") else "mirror"
 
+            debian_index: Optional[Dict[str, Dict[str, str]]] = None
+            if method == "mirror":
+                debian_index = fetch_debian_index(args.mirror, args.suite, args.arch)
+
             dl_dir = Path(tempfile.mkdtemp(prefix="deb2cbpkg_dl_"))
             try:
-                if method == "apt":
-                    deb_files = download_via_apt(packages, dl_dir)
-                else:
-                    deb_files = download_via_mirror(
-                        packages,
-                        dl_dir,
-                        mirror=args.mirror,
-                        suite=args.suite,
-                        arch=args.arch,
-                    )
-
-                for fpath in deb_files:
-                    res = convert_deb(
-                        fpath,
+                def _process_one(item: Tuple[str, Optional[str]]) -> PackageResult:
+                    pkg_name, cat = item
+                    if method == "apt":
+                        downloaded_deb = download_single_via_apt(pkg_name, dl_dir)
+                    else:
+                        assert debian_index is not None
+                        downloaded_deb = download_single_via_mirror(
+                            pkg_name,
+                            debian_index,
+                            dl_dir,
+                            mirror=args.mirror,
+                            suite=args.suite,
+                            arch=args.arch,
+                        )
+                    return convert_deb(
+                        downloaded_deb,
                         output_dir,
                         repo=args.repo,
                         release_tag=args.release_tag,
+                        category_override=cat,
                     )
-                    results.append(res)
-                    print(
-                        f"OK: {res.filename} ({res.size} bytes, sha256={res.sha256[:12]}...)"
-                    )
+
+                workers = max(1, args.workers)
+                total = len(pkg_items)
+                with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+                    future_map = {
+                        pool.submit(_process_one, item): item[0] for item in pkg_items
+                    }
+                    done_count = 0
+                    for fut in concurrent.futures.as_completed(future_map):
+                        pkg_name = future_map[fut]
+                        done_count += 1
+                        try:
+                            res = fut.result()
+                            results.append(res)
+                            _log(
+                                f"[{done_count:>3}/{total}] OK: {res.filename} "
+                                f"[{res.category}] ({res.size} bytes, sha256={res.sha256[:12]}...)"
+                            )
+                        except Exception as exc:  # noqa: BLE001
+                            failures.append((pkg_name, str(exc)))
+                            _log(
+                                f"[{done_count:>3}/{total}] ERROR: {pkg_name}: {exc}",
+                                error=True,
+                            )
             finally:
                 _rmtree(dl_dir)
+
+            _log(
+                f"Converted: {len(results)}/{len(pkg_items)}, Failed: {len(failures)}"
+            )
+            if failures:
+                _log("Failed packages:", error=True)
+                for pkg_name, reason in sorted(failures):
+                    _log(f"  - {pkg_name}: {reason}", error=True)
         else:
             assert deb_path is not None
             res = convert_deb(
@@ -789,23 +1015,26 @@ def main(argv: Optional[List[str]] = None) -> int:
                 release_tag=args.release_tag,
             )
             results.append(res)
-            print(f"OK: {res.filename} ({res.size} bytes, sha256={res.sha256})")
+            _log(
+                f"OK: {res.filename} [{res.category}] ({res.size} bytes, sha256={res.sha256})"
+            )
 
-        if args.index_path:
+        if args.index_path and results:
             index_path = Path(args.index_path)
             write_index_json(
                 results,
                 index_path,
                 repo=args.repo,
                 release_tag=args.release_tag,
+                repo_version=args.repo_version,
             )
-            print(f"Wrote index: {index_path} ({len(results)} packages)")
+            _log(f"Wrote index: {index_path} ({len(results)} packages)")
 
     except ConversionError as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
+        _log(f"ERROR: {exc}", error=True)
         return 1
 
-    return 0
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

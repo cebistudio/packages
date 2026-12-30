@@ -1,10 +1,144 @@
+# CebiOS Linux Official Package List (v1.1 - 120 packages across 9 categories)
+# Format: category headers `# [category]` followed by one Debian package name per line.
+# Replacements for Debian bookworm availability/uniqueness:
+#   - fastfetch -> neofetch (system)
+#   - eza -> exa (utilities)
+#   - duplicate jq in development -> universal-ctags (development)
+
+# [system]
 htop
+btop
+glances
+iotop
+iftop
+ncdu
+duf
+lsof
+strace
+sysstat
+inxi
 neofetch
+lm-sensors
+pciutils
+usbutils
+
+# [utilities]
+tree
+mc
+ranger
+fzf
+ripgrep
+fd-find
+bat
+exa
+jq
+bc
+dc
+pv
+rsync
+rclone
+stow
+moreutils
+rename
+dos2unix
+trash-cli
+file
+
+# [archive]
+zip
+unzip
+p7zip-full
+zstd
+lz4
+xz-utils
+bzip2
+gzip
+tar
+cabextract
+
+# [editors]
+vim
+neovim
+nano
+micro
+joe
+tmux
+screen
+byobu
+tig
+colordiff
+
+# [networking]
 curl
 wget
+aria2
+httpie
+nmap
+net-tools
+dnsutils
+whois
+traceroute
+mtr-tiny
+socat
+iperf3
+tcpdump
+lynx
+w3m
+
+# [development]
 git
-vim
-nano
-tree
-unzip
-tmux
+git-lfs
+make
+cmake
+ninja-build
+autoconf
+automake
+pkg-config
+gdb
+valgrind
+shellcheck
+patch
+diffutils
+cloc
+ccache
+sqlite3
+python3-pip
+python3-venv
+nodejs
+universal-ctags
+
+# [security]
+gnupg
+pass
+age
+openssl
+openssh-client
+wireguard-tools
+ufw
+fail2ban
+lynis
+rkhunter
+
+# [multimedia]
+ffmpeg
+imagemagick
+optipng
+jpegoptim
+libimage-exiftool-perl
+sox
+mpv
+yt-dlp
+graphviz
+pandoc
+
+# [productivity]
+figlet
+toilet
+cowsay
+cmatrix
+sl
+fortune-mod
+calcurse
+taskwarrior
+tldr
+asciinema
