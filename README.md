@@ -57,7 +57,7 @@ deb-cbpkg [signed-by=/usr/share/keyrings/cebi-archive-keyring.gpg] [https://pack
 
 ### 3. Synchronize the Package Index
 ```bash
-sudo update cebi
+sudo cebi update
 ```
 
 ---
@@ -69,48 +69,48 @@ The CebiOS package manager uses a clean, intuitive command syntax.
 ### 🔄 Updating Repository Indexes & Upgrading the System
 Fetch the latest package lists and version metadata from the servers:
 ```bash
-sudo update cebi
+sudo cebi update
 ```
 
 Upgrade all currently installed packages to their latest stable versions:
 ```bash
-sudo upgrade cebi
+sudo cebi upgrade
 ```
 
 Update the repository index and upgrade the entire system in a single command:
 ```bash
-sudo update cebi && sudo upgrade cebi -y
+sudo cebi update && sudo cebi upgrade -y
 ```
 
 ### 📥 Installing Packages
 Install a new package from the Cebi Store repository:
 ```bash
-sudo install cebi <package-name>
+sudo cebi install <package-name>
 ```
 **Example:**
 ```bash
-sudo install cebi firefox vlc git
+sudo cebi install firefox vlc git
 ```
 
 Install a specific version of a package:
 ```bash
-sudo install cebi <package-name>=1.4.2
+sudo cebi install <package-name>=1.4.2
 ```
 
 ### 🗑️ Removing Packages
 Remove an installed package from your system:
 ```bash
-sudo remove cebi <package-name>
+sudo cebi remove <package-name>
 ```
 
 Completely remove a package along with all of its configuration files:
 ```bash
-sudo purge cebi <package-name>
+sudo cebi purge <package-name>
 ```
 
 Clean up orphaned dependencies that are no longer required by any package:
 ```bash
-sudo clean cebi
+sudo cebi clean
 ```
 
 ### 🔍 Searching & Inspecting Packages
@@ -136,7 +136,7 @@ cebi list --installed
 You can directly install a `.cbpkg` file downloaded from GitHub Releases or another source:
 
 ```bash
-sudo install cebi ./app-name_1.0.0_amd64.cbpkg
+sudo cebi install ./app-name_1.0.0_amd64.cbpkg
 ```
 
 > **Note:** If any missing dependencies are detected during a local installation, the CebiOS package manager will automatically fetch and install them from the official repository.
