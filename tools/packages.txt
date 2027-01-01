@@ -1,9 +1,16 @@
-# CebiOS Linux Official Package List (v1.1 - 120 packages across 9 categories)
-# Format: category headers `# [category]` followed by one Debian package name per line.
-# Replacements for Debian bookworm availability/uniqueness:
-#   - fastfetch -> neofetch (system)
-#   - eza -> exa (utilities)
-#   - duplicate jq in development -> universal-ctags (development)
+# CebiOS Linux Official Package List (v1.2 - 256 packages across 15 categories)
+# Format: category headers `# [category]` followed by one package name per line.
+# Notes on Debian bookworm / third-party mappings:
+#   - v1.1 replacements kept: fastfetch -> neofetch, eza -> exa, duplicate jq -> universal-ctags
+#   - v1.2 mappings:
+#       * firefox -> firefox-esr (Debian bookworm)
+#       * obsidian / joplin -> zim, gnote (open-source alternatives in Debian)
+#       * dbeaver-ce -> sqlitebrowser (Debian bookworm)
+#       * steam -> steam-installer (Debian contrib)
+#       * ulauncher / dmenu -> rofi, suckless-tools (Debian bookworm)
+#       * code -> official Microsoft .deb (direct)
+#       * spotify-client -> official Spotify APT .deb (direct)
+#       * discord -> official installer wrapper .cbpkg (package_type: installer)
 
 # [system]
 htop
@@ -106,6 +113,28 @@ python3-pip
 python3-venv
 nodejs
 universal-ctags
+code
+geany
+meld
+gitk
+git-gui
+kate
+sqlitebrowser
+docker.io
+podman
+golang
+rustc
+cargo
+openjdk-17-jdk
+ruby
+php
+lua5.4
+clang
+llvm
+bison
+flex
+nasm
+ltrace
 
 # [security]
 gnupg
@@ -130,6 +159,20 @@ mpv
 yt-dlp
 graphviz
 pandoc
+vlc
+obs-studio
+audacity
+kdenlive
+handbrake
+rhythmbox
+clementine
+celluloid
+cheese
+easytag
+audacious
+pavucontrol
+easyeffects
+spotify-client
 
 # [productivity]
 figlet
@@ -142,3 +185,115 @@ calcurse
 taskwarrior
 tldr
 asciinema
+
+# [browsers]
+firefox-esr
+chromium
+thunderbird
+filezilla
+transmission-gtk
+qbittorrent
+remmina
+wireshark
+hexchat
+discord
+
+# [graphics]
+gimp
+inkscape
+krita
+blender
+darktable
+rawtherapee
+scribus
+flameshot
+gthumb
+eog
+shotwell
+digikam
+
+# [office]
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+evince
+okular
+calibre
+zim
+gnote
+keepassxc
+gnucash
+planner
+simple-scan
+xournalpp
+
+# [gaming]
+steam-installer
+lutris
+wine
+winetricks
+gamemode
+mangohud
+dosbox
+retroarch
+supertuxkart
+0ad
+wesnoth
+minetest
+gnome-chess
+aisleriot
+
+# [desktop-utils]
+gparted
+synaptic
+bleachbit
+timeshift
+baobab
+gnome-disk-utility
+stacer
+cpu-x
+hardinfo
+tilix
+alacritty
+kitty
+terminator
+copyq
+redshift
+conky-all
+rofi
+suckless-tools
+plank
+
+# [drivers]
+nvidia-driver
+nvidia-settings
+nvidia-kernel-dkms
+nvidia-vaapi-driver
+xserver-xorg-video-nvidia
+firmware-iwlwifi
+intel-microcode
+intel-media-va-driver
+i965-va-driver
+xserver-xorg-video-intel
+firmware-realtek
+r8168-dkms
+firmware-brcm80211
+broadcom-sta-dkms
+b43-fwcutter
+firmware-b43-installer
+firmware-amd-graphics
+amd64-microcode
+firmware-atheros
+firmware-linux
+firmware-linux-nonfree
+bluez
+bluez-firmware
+mesa-utils
+mesa-vulkan-drivers
+vulkan-tools
+va-driver-all
+vdpau-driver-all
+dkms
+wireless-tools
+wpasupplicant
+network-manager
