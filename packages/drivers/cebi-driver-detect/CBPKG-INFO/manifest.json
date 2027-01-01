@@ -1,0 +1,18 @@
+{
+  "name": "cebi-driver-detect",
+  "version": "1.0.0",
+  "release": 1,
+  "architecture": "all",
+  "description": "CebiOS automatic hardware scanner and .cbpkg driver installer for NVIDIA, Intel, Realtek, Broadcom, and AMD devices.",
+  "maintainer": "Cebi Team <packages@cebios.org>",
+  "license": "GPL-3.0",
+  "homepage": "https://github.com/cebistudio/packages",
+  "category": "drivers",
+  "package_type": "direct",
+  "dependencies": [
+    "python3",
+    "pciutils",
+    "usbutils"
+  ],
+  "conflicts": []
+}

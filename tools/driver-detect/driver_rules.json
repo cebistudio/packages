@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "description": "CebiOS hardware-to-package driver matching rules for cebi-driver-detect.",
+  "pci_rules": [
+    {
+      "id": "nvidia-gpu",
+      "description": "NVIDIA Graphics Controller",
+      "vendor_ids": ["10de"],
+      "classes": ["0300", "0302", "0380"],
+      "packages": [
+        "nvidia-driver",
+        "nvidia-settings",
+        "nvidia-kernel-dkms",
+        "nvidia-vaapi-driver",
+        "xserver-xorg-video-nvidia",
+        "dkms",
+        "vulkan-tools"
+      ]
+    },
+    {
+      "id": "intel-gpu",
+      "description": "Intel Integrated/Discrete Graphics Controller",
+      "vendor_ids": ["8086"],
+      "classes": ["0300", "0380"],
+      "packages": [
+        "intel-media-va-driver",
+        "i965-va-driver",
+        "xserver-xorg-video-intel",
+        "mesa-utils",
+        "mesa-vulkan-drivers",
+        "vulkan-tools",
+        "va-driver-all",
+        "firmware-linux"
+      ]
+    },
+    {
+      "id": "amd-gpu",
+      "description": "AMD/ATI Graphics Controller",
+      "vendor_ids": ["1002"],
+      "classes": ["0300", "0380"],
+      "packages": [
+        "firmware-amd-graphics",
+        "mesa-utils",
+        "mesa-vulkan-drivers",
+        "vulkan-tools",
+        "va-driver-all",
+        "vdpau-driver-all",
+        "firmware-linux"
+      ]
+    },
+    {
+      "id": "intel-wifi",
+      "description": "Intel Wireless Network Adapter",
+      "vendor_ids": ["8086"],
+      "classes": ["0280"],
+      "packages": [
+        "firmware-iwlwifi",
+        "wireless-tools",
+        "wpasupplicant",
+        "network-manager"
+      ]
+    },
+    {
+      "id": "realtek-ethernet",
+      "description": "Realtek Ethernet Controller",
+      "vendor_ids": ["10ec"],
+      "classes": ["0200"],
+      "device_ids": ["8168", "8111", "8161", "8162", "8125", "8136"],
+      "packages": [
+        "r8168-dkms",
+        "firmware-realtek",
+        "dkms",
+        "network-manager"
+      ]
+    },
+    {
+      "id": "realtek-ethernet-generic",
+      "description": "Realtek Network Controller (Generic Ethernet)",
+      "vendor_ids": ["10ec"],
+      "classes": ["0200"],
+      "packages": [
+        "firmware-realtek",
+        "network-manager"
+      ]
+    },
+    {
+      "id": "realtek-wifi",
+      "description": "Realtek Wireless Network Adapter",
+      "vendor_ids": ["10ec"],
+      "classes": ["0280"],
+      "packages": [
+        "firmware-realtek",
+        "wireless-tools",
+        "wpasupplicant",
+        "network-manager"
+      ]
+    },
+    {
+      "id": "broadcom-b43-wifi",
+      "description": "Broadcom Legacy B43 Wireless Adapter",
+      "vendor_ids": ["14e4"],
+      "classes": ["0280"],
+      "device_ids": ["4306", "4311", "4312", "4315", "4318", "4320", "4321", "4322", "4328"],
+      "packages": [
+        "b43-fwcutter",
+        "firmware-b43-installer",
+        "wireless-tools",
+        "wpasupplicant",
+        "network-manager"
+      ]
+    },
+    {
+      "id": "broadcom-sta-wifi",
+      "description": "Broadcom FullMAC / STA Wireless Adapter",
+      "vendor_ids": ["14e4"],
+      "classes": ["0280"],
+      "packages": [
+        "firmware-brcm80211",
+        "broadcom-sta-dkms",
+        "dkms",
+        "wireless-tools",
+        "wpasupplicant",
+        "network-manager"
+      ]
+    },
+    {
+      "id": "atheros-wifi",
+      "description": "Qualcomm Atheros Wireless Network Adapter",
+      "vendor_ids": ["168c", "17cb"],
+      "classes": ["0280"],
+      "packages": [
+        "firmware-atheros",
+        "wireless-tools",
+        "wpasupplicant",
+        "network-manager"
+      ]
+    }
+  ],
+  "usb_rules": [
+    {
+      "id": "usb-bluetooth",
+      "description": "USB Bluetooth Adapter",
+      "vendor_ids": ["8087", "0a5c", "0bda", "0cf3"],
+      "keywords": ["bluetooth"],
+      "packages": [
+        "bluez",
+        "bluez-firmware"
+      ]
+    },
+    {
+      "id": "realtek-usb-wifi",
+      "description": "Realtek USB Wireless Adapter",
+      "vendor_ids": ["0bda"],
+      "keywords": ["wifi", "wlan", "802.11", "wireless"],
+      "packages": [
+        "firmware-realtek",
+        "wireless-tools",
+        "wpasupplicant"
+      ]
+    },
+    {
+      "id": "atheros-usb-wifi",
+      "description": "Atheros USB Wireless Adapter",
+      "vendor_ids": ["0cf3"],
+      "keywords": ["wifi", "wlan", "802.11", "wireless", "ath"],
+      "packages": [
+        "firmware-atheros",
+        "wireless-tools",
+        "wpasupplicant"
+      ]
+    }
+  ],
+  "cpu_rules": [
+    {
+      "id": "intel-microcode",
+      "description": "Intel CPU Microcode",
+      "vendor_id": "GenuineIntel",
+      "packages": ["intel-microcode"]
+    },
+    {
+      "id": "amd-microcode",
+      "description": "AMD CPU Microcode",
+      "vendor_id": "AuthenticAMD",
+      "packages": ["amd64-microcode"]
+    }
+  ]
+}

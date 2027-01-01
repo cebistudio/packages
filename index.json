@@ -3,14 +3,14 @@
   "repository": "cebistudio/packages",
   "repo_version": "1.2",
   "release_tag": "v1.2",
-  "updated_at": "2027-01-01T12:41:59Z",
-  "total_packages": 256,
+  "updated_at": "2027-01-01T14:22:43Z",
+  "total_packages": 257,
   "categories": {
     "archive": 10,
     "browsers": 10,
     "desktop-utils": 19,
     "development": 42,
-    "drivers": 32,
+    "drivers": 33,
     "editors": 10,
     "gaming": 14,
     "graphics": 12,
@@ -833,6 +833,27 @@
       ],
       "conflicts": [],
       "download_url": "https://github.com/cebistudio/packages/releases/download/v1.2/ccache_4.7.5_amd64.cbpkg"
+    },
+    {
+      "name": "cebi-driver-detect",
+      "version": "1.0.0",
+      "release": 1,
+      "architecture": "all",
+      "description": "CebiOS automatic hardware scanner and .cbpkg driver installer for NVIDIA, Intel, Realtek, Broadcom, and AMD devices.",
+      "category": "drivers",
+      "license": "GPL-3.0",
+      "homepage": "https://github.com/cebistudio/packages",
+      "package_type": "direct",
+      "filename": "cebi-driver-detect_1.0.0_all.cbpkg",
+      "size": 5121,
+      "sha256": "200f7ee91051e72fc4ca5a1a6fa5561c525b8011bc8a75d4c2af9d5b8d5affba",
+      "dependencies": [
+        "python3",
+        "pciutils",
+        "usbutils"
+      ],
+      "conflicts": [],
+      "download_url": "https://github.com/cebistudio/packages/releases/download/v1.2/cebi-driver-detect_1.0.0_all.cbpkg"
     },
     {
       "name": "celluloid",
